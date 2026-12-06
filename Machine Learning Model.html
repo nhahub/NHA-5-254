@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#050A18">
+<title>اختبار Brain Rot — BRS14</title>
+<style>
+  :root{
+    --bg1:#050A18; --bg2:#0B1533; --ink:#F4F7FF; --muted:#8FA3C8;
+    --card:#111C3C; --edge:#2A3C6B; --cyan:#35D6F0; --violet:#9B7BFF; --amber:#FFC46B;
+    --track:#1B2A50;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    background:
+      radial-gradient(900px 600px at 92% 2%, rgba(53,214,240,.16), transparent 60%),
+      radial-gradient(900px 700px at 4% 98%, rgba(155,123,255,.20), transparent 62%),
+      linear-gradient(180deg,var(--bg1),var(--bg2));
+    background-color:var(--bg1);
+    color:var(--ink);min-height:100vh;
+    font-family:"Segoe UI","Noto Kufi Arabic",Tahoma,Arial,sans-serif;
+    -webkit-font-smoothing:antialiased;line-height:1.5;
+  }
+  .wrap{max-width:700px;margin:0 auto;padding:22px 20px 44px}
+  .kicker{color:var(--cyan);font-weight:700;letter-spacing:3.5px;font-size:11px;margin-bottom:10px}
+  h1{font-size:clamp(24px,5.4vw,36px);line-height:1.32;margin:0 0 10px;font-weight:800}
+  h1 .v{color:var(--violet)}
+  .lede{color:var(--muted);font-size:15px;line-height:1.75;margin:0 0 20px}
+  .chips{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 20px}
+  .chip{font-size:12px;color:var(--muted);border:1px solid var(--edge);border-radius:99px;padding:6px 12px;background:rgba(17,28,60,.55)}
+  .chip b{color:var(--ink)}
+  .btn{display:block;width:100%;text-align:center;background:linear-gradient(180deg,#8C6BFF,#6D4AFF);
+    color:#fff;border:0;border-radius:16px;padding:16px 20px;font-size:16px;font-weight:800;
+    font-family:inherit;cursor:pointer;box-shadow:0 12px 30px rgba(109,74,255,.35)}
+  .btn:active{transform:translateY(1px)}
+  .btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--violet);box-shadow:none;font-weight:700}
+  .btn.sm{padding:11px 18px;font-size:14px;border-radius:99px;width:auto;display:inline-block}
+  /* ---------- quiz ---------- */
+  .top{display:flex;align-items:center;gap:12px;margin:4px 0 16px}
+  .back{background:transparent;border:1px solid var(--edge);color:var(--muted);border-radius:99px;
+    padding:7px 14px;font-size:13px;font-family:inherit;cursor:pointer}
+  .back:disabled{opacity:.3;cursor:default}
+  .count{font-size:12.5px;color:var(--muted);margin-inline-start:auto;direction:ltr;font-variant-numeric:tabular-nums}
+  .prog{height:5px;border-radius:99px;background:var(--track);overflow:hidden;margin-bottom:24px}
+  .prog i{display:block;height:100%;background:linear-gradient(90deg,var(--cyan),var(--violet));
+    border-radius:99px;transition:width .3s ease}
+  .q{font-size:clamp(20px,4.6vw,26px);font-weight:800;line-height:1.45;margin:0 0 4px}
+  .q .en{display:block;font-size:11.5px;color:var(--muted);font-weight:600;margin-top:8px;direction:ltr;text-align:right;letter-spacing:.5px}
+  .qnote{font-size:12px;color:var(--muted);margin:10px 0 0}
+  .opts{display:flex;flex-direction:column;gap:9px;margin-top:20px}
+  .opt{display:flex;align-items:center;gap:14px;width:100%;text-align:start;background:rgba(17,28,60,.8);
+    border:1px solid var(--edge);border-radius:15px;padding:15px 16px;color:var(--ink);
+    font-family:inherit;font-size:15.5px;font-weight:600;cursor:pointer;transition:border-color .15s,background .15s,transform .1s}
+  .opt:hover{border-color:var(--violet);background:rgba(155,123,255,.12)}
+  .opt:active{transform:scale(.995)}
+  .opt .n{flex:0 0 26px;height:26px;border-radius:8px;background:rgba(53,214,240,.12);color:var(--cyan);
+    font-size:12.5px;font-weight:800;display:flex;align-items:center;justify-content:center;direction:ltr}
+  .opt .lbl{flex:1}
+  .opt .lbl.ltr{direction:ltr;text-align:right;font-variant-numeric:tabular-nums;letter-spacing:.2px}
+  .opt[aria-pressed="true"]{border-color:var(--cyan);background:rgba(53,214,240,.14)}
+  .opt[aria-pressed="true"] .n{background:var(--cyan);color:#04101F}
+/* ---------- result ---------- */
+  .card{background:linear-gradient(180deg,rgba(17,28,60,.96),rgba(13,22,48,.96));
+    border:1px solid var(--edge);border-radius:22px;padding:20px 20px 18px;
+    box-shadow:0 18px 50px rgba(0,0,0,.35)}
+  .lvl{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;font-weight:800;
+    border-radius:99px;padding:6px 13px;margin-bottom:10px}
+  .lvl.low{color:#7DF3C8;background:rgba(53,214,240,.12);border:1px solid rgba(53,214,240,.4)}
+  .lvl.mid{color:#C9B6FF;background:rgba(155,123,255,.14);border:1px solid rgba(155,123,255,.45)}
+  .lvl.high{color:#FFD79A;background:rgba(255,196,107,.12);border:1px solid rgba(255,196,107,.42)}
+  .score{font-size:clamp(52px,13vw,72px);font-weight:800;line-height:1;color:var(--cyan);
+    font-variant-numeric:tabular-nums;direction:ltr;text-align:right;margin:0}
+  .score small{font-size:18px;color:var(--muted);font-weight:700;margin-inline-start:8px}
+  .band{margin:18px 0 4px;direction:ltr}
+  .track2{position:relative;height:12px;border-radius:99px;overflow:hidden;display:flex;background:var(--track);direction:ltr}
+  .z{height:100%}
+  .z.low{flex:0 0 43.75%;background:linear-gradient(90deg,#1D7F96,#35D6F0)}
+  .z.mid{flex:0 0 16.07%;background:linear-gradient(90deg,#6D4AFF,#9B7BFF)}
+  .z.high{flex:1;background:linear-gradient(90deg,#C98A3D,#FFC46B)}
+  .marker{position:absolute;top:-5px;width:4px;height:22px;border-radius:99px;background:#fff;left:0;
+    box-shadow:0 0 0 3px rgba(5,10,24,.92),0 0 14px rgba(255,255,255,.55);transform:translateX(-50%);
+    transition:left .8s cubic-bezier(.2,.8,.2,1)}
+  .ticks{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-top:7px;
+    direction:ltr;font-variant-numeric:tabular-nums}
+  .pctline{font-size:14px;color:var(--ink);margin:14px 0 8px}
+  .pctline b{color:var(--violet)}
+  .bar{height:8px;border-radius:99px;background:var(--track);overflow:hidden;direction:ltr}
+  .bar i{display:block;height:100%;width:0;border-radius:99px;
+    background:linear-gradient(90deg,var(--cyan),var(--violet));transition:width .9s cubic-bezier(.2,.8,.2,1)}
+  h2{font-size:16px;font-weight:800;margin:24px 0 2px}
+  h2 .sub{display:block;font-size:11px;color:var(--muted);font-weight:600;margin-top:4px;direction:ltr;text-align:right;letter-spacing:.4px}
+  .hint{font-size:12.5px;color:var(--muted);margin:10px 0 0;line-height:1.8}
+  .drv{display:flex;flex-direction:column;gap:9px;margin-top:12px}
+  .drow{background:rgba(17,28,60,.7);border:1px solid var(--edge);border-radius:14px;padding:12px 14px}
+  .drow .t{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:14.5px;font-weight:700}
+  .drow .t .p{font-size:14px;font-weight:800;direction:ltr;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .drow .t .p.up{color:var(--amber)}
+  .drow .t .p.down{color:var(--cyan)}
+  .drow .en2{font-size:11px;color:var(--muted);direction:ltr;text-align:right;margin-top:2px}
+  .dbar{height:5px;border-radius:99px;background:var(--track);margin-top:9px;overflow:hidden;direction:ltr}
+  .dbar i{display:block;height:100%;border-radius:99px;width:0;transition:width .8s ease}
+  .wi{display:flex;flex-direction:column;gap:9px;margin-top:12px}
+  .wcard{display:flex;align-items:center;justify-content:space-between;gap:12px;
+    background:rgba(17,28,60,.7);border:1px solid var(--edge);border-radius:14px;padding:12px 15px}
+  .wcard .wl{font-size:14px;font-weight:700}
+  .wcard .wl small{display:block;font-size:10.5px;color:var(--muted);font-weight:600;direction:ltr;text-align:right;margin-top:2px}
+  .wcard .wr{font-size:15px;font-weight:800;color:var(--cyan);direction:ltr;white-space:nowrap;
+    font-variant-numeric:tabular-nums;text-align:right}
+  .wcard .wr em{display:block;font-size:11.5px;color:var(--muted);font-weight:700;font-style:normal;direction:rtl;white-space:nowrap}
+  .wcard .wr{flex:0 0 auto}
+  details{margin-top:22px;border-top:1px solid var(--edge);padding-top:14px}
+  summary{cursor:pointer;font-size:13px;color:var(--muted);font-weight:700;outline:none}
+  details p{font-size:12.5px;color:var(--muted);line-height:1.9;margin:12px 0 0}
+  details b{color:var(--ink)}
+  .caveat{margin-top:16px;font-size:12.5px;color:var(--muted);line-height:1.9}
+  .caveat b{color:var(--ink)}
+  .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+  .preview{display:grid;grid-template-columns:1fr;gap:9px;margin-top:22px}
+  @media (min-width:560px){ .preview{grid-template-columns:1fr 1fr 1fr} }
+  .pcard{background:rgba(17,28,60,.62);border:1px solid var(--edge);border-radius:14px;padding:12px 14px}
+  .pcard b{display:block;font-size:13.5px;color:var(--cyan);margin-bottom:3px}
+  .pcard span{font-size:12px;color:var(--muted);line-height:1.7}
+  .fade{animation:fade .35s ease both}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  [hidden]{display:none!important}
+  @media (max-width:420px){ .wrap{padding:18px 15px 34px} .card{padding:17px 15px} }
+  @media (min-width:700px){ #intro{padding-top:7vh} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header id="head">
+    <div class="kicker">BRAIN ROT · BRS14 QUIZ</div>
+    <div id="hero">
+      <h1>إجاباتك بتقول <span class="v">brain rot</span> قد إيه؟</h1>
+      <p class="lede">10 أسئلة سريعة عن عاداتك — قد إيه بتمسك الموبايل، وبتتفرج على إيه — وفي الآخر درجة متوقعة على مقياس <b>BRS14</b> من 14 لـ 70 — مع مستواك، وأكتر 3 عادات بتفرق في الدرجة، وإيه اللي يحصل لو غيّرت حاجة.</p>
+    </div>
+  </header>
+
+  <!-- intro -->
+  <section id="intro" class="fade">
+    <div class="chips">
+      <span class="chip"><b>10</b> أسئلة</span>
+      <span class="chip">حوالي <b>دقيقة</b></span>
+      <span class="chip"><b>50,000</b> مشارك في الداتا</span>
+    </div>
+    <button class="btn" id="start">ابدأ الاختبار</button>
+    <div class="preview">
+      <div class="pcard"><b>الدرجة</b><span>من 70 + مستواك (منخفض/متوسط/عالي)</span></div>
+      <div class="pcard"><b>أهم 3 عادات</b><span>اللي بتفرق في درجتك، بالنقاط</span></div>
+      <div class="pcard"><b>«لو؟»</b><span>إيه اللي يحصل لو قللت حاجة أو زودتها</span></div>
+    </div>
+    <p class="caveat">الدرجة <b>ارتباط إحصائي مش تشخيص</b>، والداتا <b>synthetic</b> (توضيحية) — تفاصيل الموديل في آخر الصفحة.</p>
+  </section>
+
+  <!-- quiz -->
+  <section id="quiz" hidden>
+    <div class="top">
+      <button class="back" id="back">رجوع</button>
+      <span class="count" id="count">1 / 10</span>
+    </div>
+    <div class="prog"><i id="progbar"></i></div>
+    <h2 class="q" id="qtext"></h2>
+    <p class="qnote" id="qnote"></p>
+    <div class="opts" id="opts"></div>
+  </section>
+
+  <!-- result -->
+  <section id="result" hidden>
+    <div class="card">
+      <div class="lvl mid" id="lvl">—</div>
+      <p class="score"><span id="score">–</span><small>/ 70</small></p>
+      <div class="band">
+        <div class="track2">
+          <span class="z low"></span><span class="z mid"></span><span class="z high"></span>
+          <i class="marker" id="marker"></i>
+        </div>
+        <div class="ticks"><span>14</span><span>38</span><span>48</span><span>70</span></div>
+      </div>
+      <p class="pctline">درجتك أعلى من <b><span id="pct">–</span>%</b> من الـ 50,000 مشارك في الداتا</p>
+      <div class="bar"><i id="pfill"></i></div>
+    </div>
+
+    <h2>أكتر 3 عادات بتفرق في درجتك<span class="sub">TOP DRIVERS · POINTS VS THE AVERAGE PERSON</span></h2>
+    <p class="hint" id="drvhint" hidden></p>
+    <div class="drv" id="drivers"></div>
+
+    <h2>لو؟<span class="sub">WHAT-IF · ONE CHANGE AT A TIME, MODEL ESTIMATE</span></h2>
+    <p class="hint" id="wihint" hidden></p>
+    <div class="wi" id="whatif"></div>
+
+    <details>
+      <summary>إزاي الدرجة دي طلعت؟ (الموديل والأرقام)</summary>
+      <p id="method"></p>
+    </details>
+
+    <p class="caveat"><b>مهم — اقرأ الثلاثة دول منفصلين:</b><br><b>النتيجة:</b> درجتك هي درجة متوقعة على مقياس BRS14 (من 14 لـ 70)، وبتشوف ترتيبها وسط الـ 50,000 مشارك في الداتا.<br><b>التحليل:</b> الموديل بيربط العادات اللي جاوبت بيها بالدرجة إحصائيًا، وأكتر 3 عادات هي اللي بتحرّك درجتك أكتر من الشخص المتوسط.<br><b>الحدود:</b> ده ارتباط إحصائي، مش تشخيص طبي ومش علاقة سبب ونتيجة. الداتا <b>synthetic</b> (مشاركين وهميين SYN-BR)، فكل الأرقام توضيحية. الخطأ المعتاد في التوقع حوالي <b>±5 نقاط</b>، والموديل اتدرب على سن 13–24 سنة بس.</p>
+
+    <div class="actions">
+      <button class="btn ghost sm" id="again">أعد الاختبار</button>
+      <button class="btn ghost sm" id="edit">عدّل إجابة</button>
+    </div>
+  </section>
+</div>
+
+<script>
+const MODEL = {"base":39.423387,"coefs":{"Phone_Checking_Frequency":0.05322116582205373,"Daily_App_Open_Count":0.07160680987405271,"Daily_Notifications":0.046590559454967796,"Short_Form_Video_Hours_h":0.5066017630141494,"Educational_Content_Hours_h":-0.49760439124892275,"Entertainment_Content_Hours_h":-0.017503680654046762,"Average_Sleep_Hours_h":-0.9499335413139033,"Deep_Work_Minutes_Per_Day_h":-4.106356752276873,"Background_Digital_Stimulation":1.0147869728226968,"Age":-0.11800395192376532},"refs":{"Phone_Checking_Frequency":65.874,"Daily_App_Open_Count":49.20888,"Daily_Notifications":86.25972,"Short_Form_Video_Hours_h":2.5160026666666666,"Educational_Content_Hours_h":0.8750993333333333,"Entertainment_Content_Hours_h":2.024198,"Average_Sleep_Hours_h":7.145144666666665,"Deep_Work_Minutes_Per_Day_h":0.7256186666666666,"Background_Digital_Stimulation":3.3228,"Age":18.69884},"ranges":{"Phone_Checking_Frequency":[10.0,202.0],"Daily_App_Open_Count":[10.0,152.0],"Daily_Notifications":[15.0,233.0],"Short_Form_Video_Hours_h":[0.13333333333333333,10.0],"Educational_Content_Hours_h":[0.016666666666666666,2.933333333333333],"Entertainment_Content_Hours_h":[0.0,7.966666666666667],"Average_Sleep_Hours_h":[3.5,10.5],"Deep_Work_Minutes_Per_Day_h":[0.08333333333333333,1.9666666666666666],"Background_Digital_Stimulation":[1.0,5.0],"Age":[13.0,24.0]},"hist":{"14":5,"15":16,"16":41,"17":63,"18":89,"19":119,"20":172,"21":199,"22":277,"23":379,"24":436,"25":478,"26":578,"27":718,"28":769,"29":938,"30":981,"31":1061,"32":1161,"33":1296,"34":1398,"35":1439,"36":1531,"37":1654,"38":1677,"39":1778,"40":1749,"41":1809,"42":1839,"43":1845,"44":1742,"45":1791,"46":1720,"47":1728,"48":1658,"49":1632,"50":1469,"51":1408,"52":1366,"53":1228,"54":1113,"55":1084,"56":934,"57":855,"58":752,"59":651,"60":543,"61":464,"62":377,"63":323,"64":224,"65":169,"66":122,"67":65,"68":53,"69":28,"70":6},"n":50000,"metrics":{"r2":0.6004935210681885,"mae":5.155823075385461,"rmse":6.41349466144879,"n_train":40000,"n_test":10000},"mean":42.67392,"low_cut":38.5,"high_cut":47.5,"share":{"low":0.3495,"mid":0.32002,"high":0.33048},"k":13,"whatif":[{"col":"Phone_Checking_Frequency","kind":"mul","k":0.7,"ar":"فحص الموبايل أقل 30%","en":"phone checks -30%"},{"col":"Daily_App_Open_Count","kind":"mul","k":0.7,"ar":"فتح التطبيقات أقل 30%","en":"app opens -30%"},{"col":"Daily_Notifications","kind":"mul","k":0.7,"ar":"الإشعارات أقل 30%","en":"notifications -30%"},{"col":"Short_Form_Video_Hours_h","kind":"sub","k":1.0,"ar":"فيديو قصير أقل ساعة","en":"short-form -1h"},{"col":"Educational_Content_Hours_h","kind":"add","k":1.0,"ar":"محتوى تعليمي زيادة ساعة","en":"educational +1h"},{"col":"Entertainment_Content_Hours_h","kind":"sub","k":1.0,"ar":"ترفيه أقل ساعة","en":"entertainment -1h"},{"col":"Average_Sleep_Hours_h","kind":"add","k":1.0,"ar":"نوم زيادة ساعة","en":"sleep +1h"},{"col":"Deep_Work_Minutes_Per_Day_h","kind":"add","k":0.75,"ar":"شغل مركّز زيادة 45 دقيقة","en":"deep work +45min"},{"col":"Background_Digital_Stimulation","kind":"add","k":-1.0,"ar":"خلفية صوت/فيديو أقل درجة","en":"background -1 step"}]};
+
+const QUESTIONS = [
+  {col:"Phone_Checking_Frequency", ar:"بتفتح الموبايل كام مرة في اليوم؟", en:"PHONE CHECKS PER DAY",
+   note:"حتى لو مجرد بصّة سريعة من غير سبب",
+   opts:[["أقل من 15",10,1],["15 – 40",28,1],["40 – 75",58,1],["75 – 110",92,1],["أكتر من 110",130,0]]},
+  {col:"Daily_App_Open_Count", ar:"وكام مرة بتفتح التطبيقات نفسها؟", en:"APP OPENS PER DAY",
+   note:"واتساب، إنستجرام، تيك توك… كل فتحة",
+   opts:[["أقل من 15",10,1],["15 – 35",25,1],["35 – 60",47,1],["60 – 85",72,1],["أكتر من 85",100,0]]},
+  {col:"Daily_Notifications", ar:"الإشعارات اللي بتوصلك في اليوم؟", en:"NOTIFICATIONS PER DAY",
+   note:"لو مش عارف، شوف إعدادات الإشعارات أو تقرير الشاشة في الموبايل",
+   opts:[["أقل من 30",20,1],["30 – 60",45,1],["60 – 100",80,1],["100 – 140",120,1],["أكتر من 140",160,0]]},
+  {col:"Short_Form_Video_Hours_h", ar:"كام ساعة فيديو قصير في اليوم؟", en:"SHORT-FORM VIDEO HOURS",
+   note:"ريلز، شورتس، تيك توك",
+   opts:[["أقل من نص ساعة",0.25,0],["نص – ساعة ونص",1.0,0],["1.5 – 3 ساعات",2.25,0],["3 – 5 ساعات",4.0,0],["أكتر من 5 ساعات",6.0,0]]},
+  {col:"Educational_Content_Hours_h", ar:"وكام ساعة محتوى تعليمي؟", en:"EDUCATIONAL CONTENT HOURS",
+   note:"محاضرات، شروحات، كورسات، مذاكرة من فيديو",
+   opts:[["أقل من نص ساعة",0.25,0],["نص – ساعة",0.7,0],["ساعة – ساعتين",1.2,0],["أكتر من ساعتين",1.8,0]]},
+  {col:"Entertainment_Content_Hours_h", ar:"وكام ساعة ترفيه (مسلسلات/أفلام/يوتيوب طويل)؟", en:"ENTERTAINMENT HOURS",
+   note:"من غير الفيديو القصير",
+   opts:[["أقل من ساعة",0.5,0],["1 – 2 ساعات",1.5,0],["2 – 3 ساعات",2.5,0],["3 – 5 ساعات",4.0,0],["أكتر من 5 ساعات",6.0,0]]},
+  {col:"Average_Sleep_Hours_h", ar:"بتنام كام ساعة في اليوم؟", en:"SLEEP HOURS",
+   note:"متوسط الأسبوع",
+   opts:[["أقل من 5",4.5,0],["5 – 6",5.5,0],["6 – 7",6.5,0],["7 – 8",7.5,0],["8 – 9",8.5,0],["أكتر من 9",9.5,0]]},
+  {col:"Deep_Work_Minutes_Per_Day_h", ar:"بتذاكر أو تشتغل مركّز من غير موبايل قد إيه؟", en:"FOCUSED WORK, NO PHONE",
+   note:"مذاكرة أو شغل بجد والموبايل بعيد",
+   opts:[["مش بذاكر مركّز خالص",0.1,0],["أقل من نص ساعة",0.35,0],["نص – ساعة",0.75,0],["ساعة – ساعتين",1.4,0],["أكتر من ساعتين",1.75,0]]},
+  {col:"Background_Digital_Stimulation", ar:"بتسيب فيديو أو بودكاست شغال في الخلفية؟", en:"BACKGROUND STIMULATION",
+   note:"وإنت بتعمل حاجة تانية",
+   opts:[["أبداً",1,0],["نادراً",2,0],["أحياناً",3,0],["غالباً",4,0],["دايماً",5,0]]},
+  {col:"Age", ar:"السن؟", en:"AGE",
+   note:"الموديل اتدرب على 13–24 سنة",
+   opts:[["13 – 15",14,1],["16 – 18",17,1],["19 – 21",20,1],["22 – 24",23,1]]}
+];
+
+const NICE = {
+  Phone_Checking_Frequency:["مرات فحص الموبايل","phone checks per day"],
+  Daily_App_Open_Count:["فتح التطبيقات","app opens per day"],
+  Daily_Notifications:["الإشعارات","notifications per day"],
+  Short_Form_Video_Hours_h:["الفيديو القصير","short-form video hours"],
+  Educational_Content_Hours_h:["المحتوى التعليمي","educational content hours"],
+  Entertainment_Content_Hours_h:["الترفيه","entertainment hours"],
+  Daily_Videos_Viewed:["عدد الفيديوهات","videos watched per day"],
+  Average_Sleep_Hours_h:["النوم","sleep hours"],
+  Deep_Work_Minutes_Per_Day_h:["الشغل المركّز","focused work, no phone"],
+  Background_Digital_Stimulation:["الخلفية الصوتية/الفيديو","background stimulation"],
+  Multitasking_Frequency:["تعدد المهام","multitasking"],
+  Age:["السن","age"]
+};
+
+const $ = id => document.getElementById(id);
+const state = {i:0, answers:{}};
+
+/* ---------- model math: mirrors the Python reference exactly ---------- */
+function rawScore(a){
+  let s = MODEL.base;
+  for (const c in MODEL.coefs) s += MODEL.coefs[c] * a[c];
+  return s;
+}
+const clamp = s => Math.min(70, Math.max(14, s));
+
+function percentile(s){
+  const hist = MODEL.hist, n = MODEL.n;
+  const f = Math.floor(s), frac = s - f;
+  let below = 0;
+  for (let v = 14; v < f; v++) below += (hist[v] || 0);
+  return Math.min(100, Math.max(0, (below + (hist[f] || 0) * frac) / n * 100));
+}
+const levelOf = s => s < MODEL.low_cut ? "low" : (s < MODEL.high_cut ? "mid" : "high");
+
+/* ---------- screens ---------- */
+function show(which){
+  ["intro","quiz","result"].forEach(k => { $(k).hidden = (k !== which); });
+  $("hero").hidden = (which !== "intro");
+  const el = $(which);
+  el.classList.remove("fade"); void el.offsetWidth; el.classList.add("fade");
+  window.scrollTo(0,0);
+}
+
+function renderQuestion(){
+  const q = QUESTIONS[state.i];
+  $("count").textContent = (state.i + 1) + " / " + QUESTIONS.length;
+  $("progbar").style.width = (state.i / QUESTIONS.length * 100) + "%";
+  $("back").disabled = state.i === 0;
+  $("qtext").innerHTML = q.ar + '<span class="en">' + q.en + '</span>';
+  $("qnote").textContent = q.note || "";
+  const box = $("opts"); box.innerHTML = "";
+  q.opts.forEach(([label, value, ltr], k) => {
+    const b = document.createElement("button");
+    b.className = "opt";
+    b.setAttribute("aria-pressed", state.answers[q.col] === value ? "true" : "false");
+    b.innerHTML = '<span class="n">' + (k + 1) + '</span><span class="lbl' + (ltr ? " ltr" : "") + '">' + label + '</span>';
+    b.onclick = () => choose(q.col, value, b);
+    box.appendChild(b);
+  });
+}
+
+function choose(col, value, btn){
+  state.answers[col] = value;
+  [...$("opts").querySelectorAll(".opt")].forEach(b => b.setAttribute("aria-pressed","false"));
+  if (btn) btn.setAttribute("aria-pressed","true");
+  setTimeout(() => {
+    if (state.i < QUESTIONS.length - 1){ state.i++; renderQuestion(); }
+    else { $("progbar").style.width = "100%"; renderResult(); }
+  }, 150);
+}
+
+function fmtVal(c, v){
+  if (c === "Background_Digital_Stimulation" || c === "Multitasking_Frequency") return v + " / 5";
+  if (c === "Age") return v + " سنة";
+  if (c.endsWith("_h")) return v + " ساعة";
+  return v + " مرة";
+}
+
+/* ---------- result ---------- */
+function renderResult(){
+  const a = state.answers;
+  const score = clamp(rawScore(a));
+  const pct = percentile(score);
+  const lvl = levelOf(score);
+
+  show("result");
+  const lvlEl = $("lvl");
+  lvlEl.className = "lvl " + lvl;
+  lvlEl.textContent = {low:"مستوى منخفض · LOW", mid:"مستوى متوسط · MODERATE", high:"مستوى عالي · HIGH"}[lvl];
+
+  const sEl = $("score"), t0 = performance.now(), dur = 700;
+  (function tick(t){
+    const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+    sEl.textContent = (score * e).toFixed(1);
+    if (k < 1) requestAnimationFrame(tick);
+  })(t0);
+
+  $("marker").style.left = ((score - 14) / 56 * 100) + "%";
+  $("pct").textContent = pct.toFixed(0);
+  requestAnimationFrame(() => { $("pfill").style.width = pct.toFixed(1) + "%"; });
+
+  // drivers: the three biggest movers for this person
+  const cs = Object.keys(MODEL.coefs)
+    .map(c => ({c, pts: MODEL.coefs[c] * (a[c] - MODEL.refs[c])}))
+    .sort((x, y) => Math.abs(y.pts) - Math.abs(x.pts)).slice(0, 3);
+  const maxAbs = Math.max(...cs.map(d => Math.abs(d.pts)), 0.1);
+  const dv = $("drivers"); dv.innerHTML = "";
+  cs.forEach(d => {
+    const up = d.pts >= 0;
+    const el = document.createElement("div");
+    el.className = "drow";
+    el.innerHTML = '<div class="t"><span>' + NICE[d.c][0] + '</span><span class="p ' + (up ? "up" : "down") + '">'
+      + (up ? "+" : "−") + Math.abs(d.pts).toFixed(1) + ' نقطة</span></div>'
+      + '<div class="en2">' + NICE[d.c][1] + ' = ' + fmtVal(d.c, a[d.c]) + ' · ' + (up ? "raises the score" : "lowers the score") + '</div>'
+      + '<div class="dbar"><i style="background:' + (up ? "linear-gradient(90deg,#C98A3D,#FFC46B)" : "linear-gradient(90deg,#1D7F96,#35D6F0)")
+      + '"></i></div>';
+    dv.appendChild(el);
+    const bar = el.querySelector(".dbar i");
+    requestAnimationFrame(() => { bar.style.width = (Math.abs(d.pts) / maxAbs * 100) + "%"; });
+  });
+  const hint = $("drvhint");
+  if (maxAbs < 1) {
+    hint.hidden = false;
+    hint.textContent = "إجاباتك قريبة من متوسط الداتا، فمفيش عادة واحدة بتشد درجتك لوحدها بأكتر من نقطة. شوف «لو؟» تحت: دي أقرب تغييرات متاحة ليك.";
+  } else { hint.hidden = true; }
+
+  // what-if: one change at a time, biggest improvement first
+  const rows = MODEL.whatif.map(w => {
+    let v = a[w.col];
+    if (w.kind === "mul") v = v * w.k;
+    else if (w.kind === "sub") v = v - w.k;
+    else v = v + w.k;
+    const r = MODEL.ranges[w.col];
+    v = Math.min(r[1], Math.max(r[0], v));
+    const b = Object.assign({}, a); b[w.col] = v;
+    const ns = clamp(rawScore(b));
+    return {ar: w.ar, en: w.en, ns, delta: ns - score, changed: Math.abs(v - a[w.col]) > 1e-9};
+  }).filter(r => r.changed);
+  rows.sort((x, y) => x.delta - y.delta);
+  const better = rows.filter(r => r.delta < -0.05).slice(0, 3);
+  const use = better.length ? better : rows.sort((x, y) => Math.abs(x.delta) - Math.abs(y.delta)).slice(0, 3);
+  const wv = $("whatif"); wv.innerHTML = "";
+  use.forEach(r => {
+    const el = document.createElement("div");
+    el.className = "wcard";
+    const d = Math.abs(r.delta);
+    el.innerHTML = '<div class="wl">' + r.ar + '<small>' + r.en + '</small></div>'
+      + '<div class="wr">' + r.ns.toFixed(1) + '<em>' + (r.delta < 0 ? "أقل بـ " : "أعلى بـ ") + d.toFixed(1) + ' نقطة</em></div>';
+    wv.appendChild(el);
+  });
+  const wihint = $("wihint");
+  if (use.length && Math.abs(use[0].delta) < 1) {
+    wihint.hidden = false;
+    wihint.textContent = "إجاباتك أصلاً قريبة من الحد الأدنى في الداتا، فمفيش تغيير واحد بيفرق أكتر من نقطة.";
+  } else { wihint.hidden = true; }
+  if (!use.length) {
+    wv.innerHTML = '<div class="wcard"><div class="wl">إجاباتك كلها على الحد الأدنى، فمفيش تغيير واحد بيفرق أكتر من نص نقطة.<small>your answers are already at the floor</small></div></div>';
+  }
+
+  const m = MODEL.metrics;
+  $("method").innerHTML =
+    'الموديل <b>انحدار خطي</b> على <b>' + MODEL.k + ' عادة</b> بس (كل واحدة ليها معامل ثابت). اتدرّب على 40,000 حالة واتأكد على 10,000 حالة ما شافهاش: '
+    + '<b>R² ' + m.r2.toFixed(2) + '</b>، متوسط الخطأ <b>' + m.mae.toFixed(1) + ' نقطة</b> من 70. '
+    + 'كل درجة = ثابت + مجموع (معامل العادة × إجابتها). '
+    + 'في الداتا دي: الثلث تحت <b>38</b>، والثلث فوق <b>48</b>، والمتوسط <b>' + MODEL.mean.toFixed(1) + '</b>. '
+    + '<br><br><b>عن نوع المحتوى:</b> ساعة المحتوى التعليمي بترتبط بدرجة <b>أقل بحوالي نص نقطة</b>، '
+    + 'وساعة الفيديو القصير بترتبط بدرجة <b>أعلى بحوالي نص نقطة</b>. ساعات الترفيه لوحدها (مسلسلات/أفلام) '
+    + 'مالهاش علاقة واضحة بالدرجة بعد ما نحسب باقي العادات — يعني اللي بيفرق هو نوع الفرجة، مش عدد الساعات بس. '
+    + '<br><br>في «لو؟» بيتغير متغير واحد بس والباقي ثابت، وده تقدير الموديل مش وعد.';
+}
+
+/* ---------- wiring ---------- */
+$("start").onclick = () => { state.i = 0; renderQuestion(); show("quiz"); };
+$("back").onclick = () => { if (state.i > 0){ state.i--; renderQuestion(); } };
+$("again").onclick = () => { state.i = 0; state.answers = {}; renderQuestion(); show("quiz"); };
+$("edit").onclick = () => { state.i = 0; renderQuestion(); show("quiz"); };
+</script>
+</body>
+</html>
