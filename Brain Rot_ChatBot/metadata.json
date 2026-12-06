@@ -1,0 +1,6 @@
+{
+  "name": "BrainRot AI",
+  "description": "AI analytics dashboard, bilingual chatbot, and Chart Studio for the BrainRot behavioral dataset powered by Google Gemini.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
